@@ -38,6 +38,9 @@ impl Computer {
         let dir = self.0.path();
         let child = Command::new(env!("CARGO_BIN_EXE_ecran-comun"))
             .env_clear()
+            // CI builds FFmpeg and SDL outside the system library directories.
+            // Keep the loader's search path while isolating the desktop and user state.
+            .envs(std::env::var_os("LD_LIBRARY_PATH").map(|path| ("LD_LIBRARY_PATH", path)))
             .env("HOME", dir)
             .env("XDG_RUNTIME_DIR", dir)
             .env(host_control::REQUIRE_CONTROL_ENV, "1")
@@ -63,8 +66,13 @@ impl Computer {
     }
 
     fn start_media(&self, source: &str) -> Process {
-        let child = self.spawn(&["host", source, "--bind", "127.0.0.1:0", "--no-clipboard"]);
-        wait_for("the host panel", || self.host(HostRequest::Status).ok().flatten());
+        let mut child = self.spawn(&["host", source, "--bind", "127.0.0.1:0", "--no-clipboard"]);
+        wait_for("the host panel", || {
+            if let Some(status) = child.0.try_wait().unwrap() {
+                panic!("host exited before opening its control socket: {status}");
+            }
+            self.host(HostRequest::Status).ok().flatten()
+        });
         child
     }
 
