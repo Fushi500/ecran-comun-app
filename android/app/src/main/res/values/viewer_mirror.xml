@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_waiting">Waiting for the main screen</string>
+    <string name="mirror_waiting_detail">Mirror is view-only. Open %1$s in Ecran comun on another device to see its screen here. To control it here instead, go back and choose Open.</string>
+    <string name="back_to_computers">Back to computers</string>
+    <string name="mirror_freeze_note">Pause the picture on this device.</string>
+</resources>

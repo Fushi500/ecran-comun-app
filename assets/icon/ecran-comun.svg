@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Ecran comun</title>
+  <!-- Two overlapping screens: one program, every machine's screen. -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#1f2937"/>
+  <g stroke-linejoin="round" stroke-width="10">
+    <rect x="34" y="52" width="128" height="88" rx="12" fill="#38bdf8" stroke="#e5e7eb"/>
+    <rect x="94" y="104" width="128" height="88" rx="12" fill="#f59e0b" stroke="#e5e7eb"/>
+  </g>
+  <rect x="140" y="196" width="36" height="12" rx="4" fill="#e5e7eb"/>
+  <rect x="122" y="208" width="72" height="10" rx="5" fill="#e5e7eb"/>
+</svg>

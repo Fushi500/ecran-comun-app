@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Inter 4.1 (https://github.com/rsms/inter), SIL Open Font License 1.1: see
+    assets/licenses/Inter-OFL.txt. The files are Latin subsets made with fonttools
+    pyftsubset (the OFL allows modified versions; Inter declares no Reserved Font Name).
+    JetBrains Mono 2.304 Medium (jetbrains_mono_medium.ttf) likewise:
+    assets/licenses/JetBrainsMono-OFL.txt.
+-->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/inter_regular" />
+    <font android:fontStyle="normal" android:fontWeight="500" android:font="@font/inter_medium" />
+    <font android:fontStyle="normal" android:fontWeight="600" android:font="@font/inter_semibold" />
+    <font android:fontStyle="normal" android:fontWeight="700" android:font="@font/inter_bold" />
+</font-family>

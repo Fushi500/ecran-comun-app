@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2=".12" y2="1">
+      <stop stop-color="#285498"/><stop offset=".48" stop-color="#8ecffe"/><stop offset="1" stop-color="#e7f6ff"/>
+    </linearGradient>
+    <linearGradient id="mist" x2=".2" y2="1">
+      <stop stop-color="#cfedff"/><stop offset=".62" stop-color="#6ab2ff"/><stop offset="1" stop-color="#3271c2"/>
+    </linearGradient>
+    <linearGradient id="surf" x2=".36" y2="1">
+      <stop stop-color="#9adfff"/><stop offset=".47" stop-color="#5296ec"/><stop offset="1" stop-color="#133d85"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".16" y2="1">
+      <stop stop-color="#5a9df8"/><stop offset=".55" stop-color="#1b57bd"/><stop offset="1" stop-color="#102862"/>
+    </linearGradient>
+    <linearGradient id="deep" x2=".14" y2="1">
+      <stop stop-color="#2a66c4"/><stop offset=".54" stop-color="#112e69"/><stop offset="1" stop-color="#070f29"/>
+    </linearGradient>
+    <path id="swell" d="M0 158C127 167 215 26 360 102"/>
+    <path id="tide" d="M0 120C113 209 206 115 360 102"/>
+    <path id="wave" d="M0 173C151 100 231 222 360 130"/>
+    <g id="lines" fill="none" stroke="#d7f0ff" stroke-width=".58">
+      <use href="#swell"/><use href="#tide"/><use href="#wave"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h360v210H0z"/>
+  <path fill="url(#mist)" d="M0 148C119 148 219 41 360 50V210H0Z"/>
+  <path fill="url(#surf)" d="M0 65C118 45 183 164 360 101V210H0Z"/>
+  <path fill="url(#surf)" d="M0 158C127 167 215 26 360 102V210H0Z"/>
+  <path fill="url(#sea)" d="M0 120C113 209 206 115 360 102V210H0Z"/>
+  <path fill="url(#deep)" d="M0 173C151 100 231 222 360 130V210H0Z"/>
+  <use href="#lines" opacity=".34"/><use href="#lines" y="2" opacity=".26"/>
+  <use href="#lines" y="4" opacity=".22"/><use href="#lines" y="6" opacity=".18"/>
+  <use href="#lines" y="8" opacity=".14"/><use href="#lines" y="10" opacity=".11"/>
+  <use href="#lines" y="12" opacity=".08"/><use href="#lines" y="14" opacity=".05"/>
+</svg>

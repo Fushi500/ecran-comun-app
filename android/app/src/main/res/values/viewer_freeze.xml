@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeze_picture">Freeze picture</string>
+    <string name="freeze_note">Pause the picture and controls on this device.</string>
+    <string name="freeze_note_audio">Pause the picture and controls. Audio stays on.</string>
+    <string name="freeze_pending">Freezing picture…</string>
+    <string name="freeze_frozen">Picture frozen</string>
+    <string name="freeze_audio">Audio stays on</string>
+    <string name="freeze_resume">Resume</string>
+    <string name="freeze_failed">Couldn’t freeze the picture. Wait for live video and try again.</string>
+</resources>

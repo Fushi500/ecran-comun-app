@@ -1,0 +1,37 @@
+[package]
+name = "ec-core"
+description = "Ecran comun session logic shared by every role"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# The signed release manifest (`release`): Ed25519 through ring, base64 key and signature.
+base64 = "0.23.1"
+bytes = "1.12.2"
+ec-proto.workspace = true
+hmac = "0.13.0"
+quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+quinn-proto = { version = "0.11.19", default-features = false }
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "crypto"] }
+ring = "0.17.14"
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11.1"
+socket2 = "0.6.5"
+spake2 = "0.4"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "fs", "io-util"] }
+tracing = "0.1.44"
+tempfile = "3.27.0"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+quinn = { version = "0.11.12", default-features = false }
+sha2 = "0.11.1"

@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ecran comun</string>
+    <string name="menu_hosts">Hosts</string>
+    <string name="quick_tile">Quick menu</string>
+    <string name="menu_needs_webview">The menu needs a newer Android System WebView. Update it from the Play Store, or use Hosts.</string>
+    <string name="setup_in_background">Open Ecran comun to show the host a setup chose.</string>
+    <string name="setup_not_paired">That host is not paired here.</string>
+
+    <!-- Hosts screen -->
+    <string name="hosts_title">Hosts</string>
+    <string name="hosts_empty">No paired hosts yet. Pair one with the button below.</string>
+    <string name="pair_host">Pair a computer</string>
+    <string name="host_menu">Modes for this host</string>
+    <string name="mode_mirror">Mirror</string>
+    <string name="mode_mic_camera">Mic + camera</string>
+    <string name="mode_extend">Extend</string>
+    <string name="pair_title">Pair a computer</string>
+    <string name="pair_instructions">On the computer, open Share my screen and choose Pair device. Scan the QR code or enter the address and PIN below.</string>
+    <string name="pair_address_hint">LAN or Tailscale IP and port</string>
+    <string name="pair_pin_hint">6-digit PIN on the computer</string>
+    <string name="pair_button">Pair</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="pair_need_address">Enter the host\'s address.</string>
+    <string name="pair_scan">Scan QR</string>
+    <string name="pair_trying">Trying address %1$d of %2$d…</string>
+    <string name="scan_hint">Point the camera at the QR code on the host.</string>
+    <string name="scan_not_ours">This is not an Ecran comun pairing code.</string>
+    <string name="scan_camera_off">Camera access is off. Enter the address and PIN instead.</string>
+    <string name="scan_no_camera">The camera did not start. Enter the address and PIN instead.</string>
+    <string name="pair_need_pin">The PIN has 6 digits.</string>
+    <string name="paired_with">Paired with %1$s</string>
+    <string name="forget_title">Forget %1$s?</string>
+    <string name="forget_message">You will need a new PIN to pair this host again.</string>
+    <string name="forget">Forget</string>
+    <string name="pick_display">Pick a display</string>
+    <string name="no_displays">The host reports no displays.</string>
+    <string name="no_extra_screen">This computer can\'t add a second screen. Choose Show to open its desktop.</string>
+    <string name="extend_fell_back">This host can\'t add an extra screen, so it shows its main screen instead.</string>
+    <string name="switch_to_mirror">Switch to Mirror</string>
+    <string name="switch_to_extend">Switch to Extend</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="display_line">%1$s (%2$d×%3$d, %4$d Hz)</string>
+    <string name="host_not_found">No paired host matches %1$s.</string>
+    <string name="hook_pair_title">Pair with %1$s?</string>
+    <string name="hook_pair_message">A launch request asks to pair this device with that host. Pair only if you started it.</string>
+    <string name="settings">Settings</string>
+    <string name="native_failed">The native library failed to start: %1$s</string>
+
+    <!-- Mic + camera (mode 2) -->
+    <string name="back">Back</string>
+    <string name="toggle_mic">Mic</string>
+    <string name="toggle_camera">Camera</string>
+    <string name="toggle_on">On</string>
+    <string name="toggle_off">Off</string>
+    <string name="use_front_camera">Front camera</string>
+    <string name="use_back_camera">Back camera</string>
+    <string name="camera_choice">Camera</string>
+    <string name="allow_access">Allow camera and microphone</string>
+    <string name="permissions_needed">Permissions needed. If the button does nothing, allow them in Settings › Apps › Ecran comun › Permissions.</string>
+    <string name="no_virtual_camera">This host has no virtual camera yet.</string>
+    <string name="no_host_mic">This host does not take a microphone.</string>
+    <string name="hold_landscape">The camera is sent in landscape: turn the device sideways.</string>
+    <string name="mic_level">mic %1$.1f dBFS</string>
+    <string name="mic_off">mic off</string>
+    <string name="camera_stats">camera %1$.1f fps · %2$.0f kbps · %3$d dropped</string>
+    <string name="camera_off">camera off</string>
+    <string name="mic_error">Microphone: %1$s</string>
+    <string name="camera_error">Camera: %1$s</string>
+
+    <!-- Viewer -->
+    <string name="connecting">Connecting…</string>
+    <string name="connected_to">Connected to %1$s</string>
+    <string name="disconnected">Disconnected: %1$s. Reconnecting…</string>
+    <string name="refused">%1$s refused the display: %2$s</string>
+    <string name="refused_untrusted">%1$s does not trust this device, so the session stopped.</string>
+    <string name="refused_host_key">%1$s is not the computer this device knows (its key changed), so the session stopped.</string>
+    <string name="session_ended">Session ended</string>
+    <string name="host_error">Host error %1$s: %2$s</string>
+    <string name="start_failed">Could not start: %1$s</string>
+    <string name="the_host">the host</string>
+    <string name="connecting_to">Connecting to %1$s…</string>
+    <string name="reconnecting">Reconnecting (attempt %1$d)…</string>
+    <string name="disconnect_title">Disconnect from %1$s?</string>
+    <string name="tb_keyboard">Keyboard</string>
+    <string name="tb_disconnect">Disconnect</string>
+    <string name="tb_handle">Show or hide the bar</string>
+    <string name="close_keyboard">Close the keyboard</string>
+    <string name="close_help">Close the help panel</string>
+    <string name="options">Display options</string>
+    <string name="touch_help">Touch mode, gesture help</string>
+    <string name="mouse_help">Mouse mode, gesture help</string>
+    <string name="more">More</string>
+    <string name="hide_bar">Hide the bar</string>
+    <string name="pin_keys">Keep the key row</string>
+    <string name="function_keys">Function keys</string>
+    <string name="more_keys">More keys</string>
+
+    <!-- Quality monitor -->
+    <string name="quality_monitor_label">Quality monitor</string>
+    <string name="mon_speed">Speed</string>
+    <string name="mon_fps">FPS</string>
+    <string name="mon_delay">Delay</string>
+    <string name="mon_target">Target</string>
+    <string name="mon_codec">Codec</string>
+    <string name="mbps">%1$.1f Mb/s</string>
+    <string name="ms">%1$d ms</string>
+    <string name="no_cap">no cap</string>
+    <string name="codec_hevc">H.265</string>
+    <string name="codec_synthetic">synthetic</string>
+
+    <!-- Gesture help -->
+    <string name="input_mode">Input mode</string>
+    <string name="touch_mode">Touch mode</string>
+    <string name="mouse_mode">Mouse mode</string>
+    <string name="touch_mode_line">You touch the picture directly. Saved for this device.</string>
+    <string name="mouse_mode_line">The screen is a trackpad. Saved for this device.</string>
+    <string name="show_virtual_mouse">Show virtual mouse</string>
+    <string name="virtual_mouse">Virtual mouse</string>
+    <string name="virtual_mouse_drag">drag to move</string>
+    <string name="virtual_mouse_wheel">Wheel</string>
+    <string name="g_tap">Tap</string>
+    <string name="g_tap_touch">Left click where you tap</string>
+    <string name="g_tap_mouse">Left click at the pointer</string>
+    <string name="g_double_tap">Double tap</string>
+    <string name="g_double_tap_body">Double click</string>
+    <string name="g_long_press">Long press</string>
+    <string name="g_long_press_body">Right click</string>
+    <string name="g_two_tap">Two-finger tap</string>
+    <string name="g_two_tap_body">Right click</string>
+    <string name="g_drag">One-finger drag</string>
+    <string name="g_drag_touch">Drag with left button held</string>
+    <string name="g_drag_mouse">Move the pointer</string>
+    <string name="g_double_drag">Double tap and drag</string>
+    <string name="g_double_drag_body">Drag with left button held</string>
+    <string name="g_two_drag">Two-finger drag</string>
+    <string name="g_two_drag_body">Move the zoomed picture</string>
+    <string name="g_pinch">Pinch</string>
+    <string name="g_pinch_body">Zoom</string>
+    <string name="g_three_drag">Three-finger drag</string>
+    <string name="g_three_drag_body">Up or down: mouse wheel</string>
+
+    <!-- Display options -->
+    <string name="opt_displays">Display</string>
+    <string name="opt_scale">Scale</string>
+    <string name="scale_original">Original</string>
+    <string name="scale_original_note">1:1 pixels</string>
+    <string name="scale_adaptive">Fit</string>
+    <string name="scale_fill">Fill</string>
+    <string name="scale_fill_note">crops edges</string>
+    <string name="view_style">View</string>
+    <string name="scale_custom">Custom</string>
+    <string name="percent">%1$d %%</string>
+    <string name="percent_range" formatted="false">5 to 1000 %</string>
+    <string name="opt_quality">Image quality</string>
+    <string name="quality_best">Best</string>
+    <string name="quality_best_note">no cap</string>
+    <string name="quality_balanced">Balanced</string>
+    <string name="quality_balanced_note">8 Mb/s</string>
+    <string name="quality_low">Low</string>
+    <string name="quality_low_note">3 Mb/s</string>
+    <string name="opt_fps">Frame rate</string>
+    <string name="fps_30">30 fps</string>
+    <string name="fps_60">60 fps</string>
+    <string name="fps_display">This screen</string>
+    <string name="opt_resolution">Resolution</string>
+    <string name="res_native">Host\'s native size</string>
+    <string name="res_fit">Fit to this screen</string>
+    <string name="res_1080">1080p</string>
+    <string name="res_720">720p</string>
+    <string name="opt_codec">Codec</string>
+    <string name="codec_only_hevc">H.265, the only codec hosts offer today</string>
+    <string name="opt_toggles">Other</string>
+    <string name="show_quality_monitor">Show quality monitor</string>
+    <string name="lock_canvas">Lock canvas</string>
+    <string name="lock_canvas_note">No zoom or move</string>
+    <string name="mute">Mute</string>
+    <string name="reverse_wheel">Reverse mouse wheel</string>
+    <string name="swap_buttons">Swap left and right buttons</string>
+    <string name="mac_keys">Mac host</string>
+    <string name="mac_keys_note">Cmd keys</string>
+
+    <!-- Extender (mode 3) -->
+    <string name="extender_in_use">The host\'s extra screen is in use by another device.</string>
+    <string name="waiting_previous_screen">Waiting for the host to remove the previous screen…</string>
+    <string name="opt_extender_size">Extender resolution</string>
+    <string name="extender_comfortable">Comfortable</string>
+    <string name="extender_comfortable_note">About 1.6x larger text</string>
+    <string name="extender_large">Large</string>
+    <string name="extender_large_note">2x</string>
+    <string name="extender_native">Native</string>
+    <string name="extender_native_note">1:1 pixels, small text</string>
+    <string name="rotate_extender">Rotate the extra screen</string>
+
+    <!-- More menu -->
+    <string name="insert_ctrl_alt_del">Insert Ctrl+Alt+Del</string>
+    <string name="insert_ctrl_alt_del_note">Windows ignores it</string>
+    <string name="insert_lock">Insert Lock</string>
+    <string name="insert_lock_note">Win+L, or Ctrl+Cmd+Q on a Mac host</string>
+    <string name="refresh">Refresh picture</string>
+    <string name="reset_canvas">Reset view</string>
+    <string name="lock_rotation">Lock rotation</string>
+    <string name="submenu_value">%1$s ›</string>
+
+    <!-- Settings and updates -->
+    <string name="settings_title">Settings</string>
+    <string name="update_address">Update address</string>
+    <string name="update_address_hint">https://… (empty: no updates)</string>
+    <string name="update_address_bad">Use an https:// address (http:// only for this device itself).</string>
+    <string name="this_build">This app: build %1$d (%2$s)</string>
+    <string name="this_dev_build">This app: developer build (%1$s)</string>
+    <string name="update_last_check">Last check %1$s: %2$s</string>
+    <string name="update_never_checked">Not checked yet</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_manual_unavailable">Use the configured update server for this build.</string>
+    <string name="update_check_again">Check for updates again before downloading.</string>
+    <string name="update_queue_failed">Android couldn’t start the download. Check your storage and try again.</string>
+    <string name="update_github_busy">GitHub is limiting update checks. Try again later.</string>
+    <string name="update_github_failed">Couldn’t reach GitHub. Check your connection and try again.</string>
+    <string name="update_release_invalid">Couldn’t verify the release details. Try again later.</string>
+    <string name="save">Save</string>
+    <string name="update_banner">New version b%1$d</string>
+    <string name="update_install">Install</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_notification_text">Open Ecran comun and tap Install.</string>
+    <string name="update_tap_to_install">Tap to install b%1$d</string>
+    <string name="update_tap_to_install_any">Tap to install the update</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_install_failed">The update did not install: %1$s</string>
+    <string name="update_allow_title">Allow installs from Ecran comun</string>
+    <string name="update_allow_message">Android installs updates from this app only after you allow it once. Turn on \"Allow from this source\" on the next screen, come back, and tap Install again.</string>
+    <string name="update_open_settings">Open settings</string>
+</resources>

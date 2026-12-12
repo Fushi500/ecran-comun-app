@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a problem with Ecran comun.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove IP addresses, names, PINs, QR codes and personal screen or clipboard content.
+        For security issues, [report privately](https://github.com/Fushi500/ecran-comun-app/security/advisories/new).
+  - type: input
+    id: host-os
+    attributes:
+      label: Host OS and version
+    validations:
+      required: true
+  - type: input
+    id: client-os
+    attributes:
+      label: Client OS and version
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Release tag or version
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Private LAN
+        - Tailscale
+        - Both
+        - Not connected yet
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: What were you doing?
+      options:
+        - Starting or installing the app
+        - Pairing devices
+        - Viewing or controlling a desktop
+        - Mirroring a display
+        - Extending a desktop
+        - Switching computers
+        - Other
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include what happened and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Graphics and display details
+      description: For picture or performance issues, include GPU, driver, screen resolution, refresh rate and Linux compositor if applicable.

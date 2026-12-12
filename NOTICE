@@ -1,0 +1,269 @@
+ecran-comun
+Copyright (C) 2026 Darius (Fushi500)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3 only (GPL-3.0-only), as
+published by the Free Software Foundation. See LICENSE.
+
+The project is GPL-3.0-only because it ports code from GPL-3.0 projects.
+
+Ported upstream code
+====================
+
+Every file that contains ported code says so in its header, with the upstream
+repository, path and commit. This list is the full index.
+
+1. Sunshine, GPL-3.0-only
+   repo   https://github.com/SunshineStream/Sunshine
+   commit 433c876056c36f762428921a8b0a7760afe3911f (2026-11-23)
+   path   src/stream.cpp: fec::encode, fec::max_data_shards and the
+          per-frame shard split in videoBroadcastThread
+   ported into crates/ec-proto/src/media.rs (packetize: equal shards with a
+          zero-padded last shard, parity count and minimum parity floor)
+
+2. moonlight-common-c, GPL-3.0
+   repo   https://github.com/moonlight-stream/moonlight-common-c
+   commit b4ee1cea3d19e13c0b37c26585e6b1ee174effcb (2026-11-22)
+   paths  src/RtpVideoQueue.c, src/VideoDepacketizer.c: in-order frame
+          completion, drop-until-IDR after loss, IDR requests
+          -> crates/ec-proto/src/media.rs (Reassembler)
+          src/Limelight.h: input event kinds and constants (virtual-key
+          codes, modifier bits, mouse buttons, scroll units, touch phases)
+          -> crates/ec-proto/src/input.rs
+
+3. Sunshine, GPL-3.0-only (macOS host backend)
+   repo   https://github.com/SunshineStream/Sunshine
+   commit 433c876056c36f762428921a8b0a7760afe3911f (2026-11-23), except input
+   paths  src/platform/macos/vt_encoder.mm (VideoToolbox session settings, force
+          keyframe, AVCC to Annex B with parameter sets on keyframes)
+          -> crates/ec-platform/src/macos/encode.rs, crates/ec-platform/src/annexb.rs
+          src/platform/macos/sc_capture.mm, sc_capture_loop.cpp (stream
+          configuration, frame interval, queue depth, display lookup with retries,
+          latest-frame hand-off), display_helpers.mm
+          -> crates/ec-platform/src/macos/capture.rs,
+          crates/ec-platform/src/macos/display.rs, crates/ec-platform/src/slot.rs;
+          sc_capture_loop.cpp repeat of the previous frame on a capture timeout
+          -> crates/ec-host/src/macos.rs
+          src/platform/macos/av_audio.mm, coreaudio_helpers.h (process tap,
+          aggregate device, IO proc to ring buffer, FourCC error text)
+          -> crates/ec-platform/src/macos/audio.rs,
+          crates/ec-platform/src/audio_pipeline.rs;
+          av_audio.mm request_system_audio_permission
+          -> crates/ec-platform/src/macos/permissions.rs
+
+4. Sunshine, GPL-3.0-only (macOS input, older revision)
+   repo   https://github.com/SunshineStream/Sunshine
+   commit cf52f4b6f33cc9d143f0f6bb67c9891fe3563e54 (2026-08-11), the parent of
+          687e12d013a838e1769ffdf996eb1d5ef8402660 (2026-08-16), which replaced
+          the in-tree input code with libvirtualhid; it is absent at the commit
+          above
+   path   src/platform/macos/input.cpp (kKeyCodesMap, modifier flags,
+          keyboard_update, post_mouse, button_mouse, scroll conversion)
+          -> crates/ec-platform/src/keymap.rs, crates/ec-platform/src/inject.rs,
+          crates/ec-platform/src/macos/input.rs
+          Not ported, new here: mouse buttons 4 and 5, text input, held-key and
+          held-button tracking with release_all, scroll remainder carry.
+
+5. moonlight-qt, GPL-3.0
+   repo   https://github.com/moonlight-stream/moonlight-qt
+   commit d0ce158513ee2033ae7c80ce37963a4c0ac6934d (2026-11-23)
+   paths  app/streaming/video/ffmpeg.cpp: hardware device context and
+          low-delay decoder flags
+          -> crates/ec-client/src/linux/vaapi.rs
+          app/streaming/video/ffmpeg-renderers/eglimagefactory.cpp
+          (exportVAImages, DRM-PRIME plane attributes, modifier handling) and
+          eglvid.cpp (glEGLImageTargetTexture2DOES)
+          -> crates/ec-client/src/linux/zero_copy.rs
+
+6. Sunshine, GPL-3.0-only (Linux host)
+   repo   https://github.com/SunshineStream/Sunshine
+   commit 433c876056c36f762428921a8b0a7760afe3911f (2026-11-23), except input
+   paths  src/platform/linux/wlgrab.cpp and src/platform/linux/wayland.cpp
+          (screencopy and polling,
+          output selection, GBM allocation and plane export)
+          -> crates/ec-platform/src/linux/capture.rs,
+          crates/ec-platform/src/linux/wayland.rs,
+          crates/ec-linux-media/src/devices.c
+          src/platform/linux/vaapi.cpp (render node, VA-API and NV12 surfaces)
+          -> crates/ec-linux-media/src/encode.c
+          src/platform/linux/audio.cpp (float PulseAudio monitor, fragment sizing)
+          -> crates/ec-linux-media/src/devices.c
+          src/platform/linux/audio.cpp (null sink arguments, load and unload)
+          -> crates/ec-platform/src/linux/route.rs
+   commit cf52f4b6f33cc9d143f0f6bb67c9891fe3563e54 (2026-08-11)
+   path   src/platform/linux/input/inputtino_keyboard.cpp (key_mappings)
+          -> crates/ec-platform/src/linux/keymap.rs
+
+7. Wayland virtual keyboard protocol, MIT (copyright in the protocol file)
+   source https://github.com/hyprwm/Hyprland/blob/v0.56.2/protocols/virtual-keyboard-unstable-v1.xml
+          -> crates/ec-platform/src/linux/virtual-keyboard-unstable-v1.xml
+
+8. DeskPad, MIT (Copyright (c) Bastian Andelefski)
+   repo   https://github.com/Stengo/DeskPad
+   commit c3349f0e237e000cb4826fb3ea1cdd1c44949461
+   paths  DeskPad/CGVirtualDisplayPrivate.h, DeskPad/Frontend/Screen/ScreenViewController.swift:
+          the private CGVirtualDisplay classes and how to create a display with them
+          -> crates/ec-platform/src/macos/virtual_display.rs
+
+Each of these files says so in its header. The wire formats are our own;
+they are not GameStream compatible.
+
+System libraries
+================
+
+- FFmpeg (libavcodec, libavutil), LGPL-2.1-or-later (GPL builds of the
+  distribution package are GPL-2.0-or-later): linked dynamically on Linux for
+  VA-API HEVC decode. crates/ec-client/src/linux/ffmpeg_sys.rs is generated
+  from its headers by scripts/linux/ffmpeg-bindings.sh.
+
+Fonts
+=====
+
+- Inter and JetBrains Mono, SIL Open Font License 1.1: the menu app's fonts
+  (crates/ec-app/ui/fonts/). The license texts are in assets/licenses/.
+
+Third-party Rust crates
+=======================
+
+Direct dependencies and their license identifiers:
+
+- base64 0.23: MIT OR Apache-2.0
+- block2 0.6: MIT (macOS only)
+- bytes 1.12: MIT
+- cc 1: MIT OR Apache-2.0 (Linux native build)
+- clap 4.6: MIT OR Apache-2.0
+- dispatch2 0.3: Zlib OR Apache-2.0 OR MIT (macOS only)
+- flate2 1.1: MIT OR Apache-2.0
+- hmac 0.13: MIT OR Apache-2.0
+- if-addrs 0.15: MIT OR BSD-3-Clause
+- jni 0.21: MIT OR Apache-2.0 (Android only)
+- ksni 0.3: Unlicense (Linux tray)
+- libc 0.2: MIT OR Apache-2.0 (Android only)
+- memmap2 0.9: MIT OR Apache-2.0 (Linux only)
+- objc2 0.6: MIT (macOS only)
+- objc2-app-kit, objc2-application-services, objc2-core-audio,
+  objc2-core-audio-types, objc2-core-foundation, objc2-core-graphics,
+  objc2-core-media, objc2-core-video, objc2-metal, objc2-quartz-core,
+  objc2-screen-capture-kit, objc2-video-toolbox 0.3: Zlib OR Apache-2.0 OR MIT (macOS only)
+- objc2-foundation 0.3: MIT (macOS only)
+- opusic-sys 0.7: BSD-3-Clause. Links libopus (BSD-3-Clause): built from
+  source on Linux and Android, linked statically from Homebrew's libopus.a on
+  macOS (see scripts/macos/env.sh)
+- paranoid-android 0.2: MIT (Android logging)
+- pkg-config 0.3: MIT OR Apache-2.0 (Linux native build)
+- postcard 1.2: MIT OR Apache-2.0
+- qrcode 0.15: MIT OR Apache-2.0
+- quinn 0.11, quinn-proto 0.11: MIT OR Apache-2.0
+- rcgen 0.14: MIT OR Apache-2.0
+- reed-solomon-simd 3.1: MIT AND BSD-3-Clause
+- ring 0.17: Apache-2.0 AND ISC
+- rustix 1: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT (Linux only)
+- rustls 0.23: Apache-2.0 OR ISC OR MIT
+- sdl3-sys 0.7: Zlib (Linux station); links SDL 3 (Zlib)
+- serde 1.0, serde_json 1.0: MIT OR Apache-2.0
+- sha2 0.10 and 0.11: MIT OR Apache-2.0
+- socket2 0.6: MIT OR Apache-2.0
+- spake2 0.4: MIT OR Apache-2.0
+- tar 0.4: MIT OR Apache-2.0
+- tauri 2, tauri-build 2, tauri-plugin-global-shortcut 2,
+  tauri-plugin-single-instance 2: Apache-2.0 OR MIT (the menu app)
+- tempfile 3.27: MIT OR Apache-2.0
+- thiserror 2.0: MIT OR Apache-2.0
+- tokio 1.54: MIT
+- toml 1.2: MIT OR Apache-2.0
+- tracing 0.1, tracing-subscriber 0.3: MIT
+- ureq 3.5: MIT OR Apache-2.0
+- wayland-backend, wayland-client, wayland-protocols, wayland-protocols-wlr,
+  wayland-scanner: MIT (Linux only)
+- wl-clipboard-rs 0.9: MIT OR Apache-2.0 (Linux only)
+
+libopus (BSD-3-Clause) is linked statically on every OS. The Linux host links
+system FFmpeg (libavcodec, libavfilter, libavutil, LGPL-2.1-or-later or
+GPL-2.0-or-later depending on the build), libdrm and GBM (MIT), libpulse
+(LGPL-2.1-or-later), and libxkbcommon (MIT). The menu app links WebKitGTK
+(LGPL-2.0-or-later) on Linux.
+
+Cargo.lock pins the dependency graph. Run scripts/dependency-notices.py
+to list Rust dependency versions and license identifiers and collect the
+license files that each crate distributes. Release packages include that
+report as THIRD_PARTY.txt.
+
+Android libraries
+=================
+
+- androidx.webkit (webkit) 1.14, androidx.camera (camera-camera2, camera-lifecycle)
+  1.7: Apache-2.0
+- ZXing core 3.5 (com.google.zxing:core): Apache-2.0 (QR code reading)
+- JUnit 4.13 (junit:junit, tests only): EPL-1.0, not shipped in the app
+- Android JSON (com.vaadin.external.google:android-json, tests only): Apache-2.0
+
+DeskPad (MIT)
+=============
+
+Copyright (c) Bastian Andelefski
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Opus
+====
+
+Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic,
+                    Jean-Marc Valin, Timothy B. Terriberry,
+                    CSIRO, Gregory Maxwell, Mark Borgerding,
+                    Erik de Castro Lopo, Mozilla, Amazon
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of Internet Society, IETF or IETF Trust, nor the
+names of specific contributors, may be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Opus is subject to the royalty-free patent licenses which are
+specified at:
+
+Xiph.Org Foundation:
+https://datatracker.ietf.org/ipr/1524/
+
+Microsoft Corporation:
+https://datatracker.ietf.org/ipr/1914/
+
+Broadcom Corporation:
+https://datatracker.ietf.org/ipr/1526/

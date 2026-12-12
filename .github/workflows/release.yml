@@ -1,0 +1,202 @@
+name: Release
+
+"on":
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EC_BUILD: ${{ github.run_number }}
+  EC_COMMIT: ${{ github.sha }}
+
+jobs:
+  verify:
+    if: github.repository == 'Fushi500/ecran-comun-app'
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    if: github.repository == 'Fushi500/ecran-comun-app'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check release tag and package versions
+        run: python3 scripts/check-release.py "$GITHUB_REF_NAME"
+
+  linux:
+    needs: [verify, version]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/linux-dependencies
+      - run: rustup toolchain install
+      - name: Build Linux programs
+        run: |
+          . scripts/release-env.sh
+          cargo build --release --locked -p ecran-comun -p ec-app
+      - name: Package Linux binaries
+        run: |
+          package=ecran-comun-linux-x86_64
+          mkdir -p "$package/lib" "$package/assets/icon" "$package/scripts/linux" "$package/packaging/linux"
+          cp docs/install-linux.md "$package/README.md"
+          cp assets/icon/ecran-comun{.svg,-256.png} "$package/assets/icon/"
+          cp scripts/linux/{install-launcher,test-launcher,install-autostart,uninstall-autostart}.sh "$package/scripts/linux/"
+          cp packaging/linux/ecran-comun.desktop "$package/packaging/linux/"
+          python3 scripts/dependency-notices.py > "$package/THIRD_PARTY.txt"
+          cp target/release/ecran-comun target/release/ecran-comun-app LICENSE NOTICE \
+            crates/ec-app/ui/fonts/*-OFL.txt "$package/"
+          cp -a "$EC_NATIVE_DIR"/lib/*.so.* "$package/lib/"
+          cp "$EC_NATIVE_DIR/ffmpeg-9.0.3.tar.xz" "$package/"
+          cp "$EC_NATIVE_DIR/ffmpeg-9.0.3/COPYING.LGPLv2.1" "$package/FFmpeg-LICENSE"
+          cp "$EC_NATIVE_DIR/SDL3-3.4.20/LICENSE.txt" "$package/SDL3-LICENSE"
+
+          # Keep the archive relocatable and resolve FFmpeg's own dependencies beside it.
+          for binary in ecran-comun ecran-comun-app; do
+            patchelf --set-rpath "\$ORIGIN/lib" "$package/$binary"
+          done
+          for library in "$package"/lib/*.so.*; do
+            if [[ ! -L "$library" ]]; then
+              patchelf --set-rpath "\$ORIGIN" "$library"
+            fi
+          done
+          tar -czf "$package.tar.gz" "$package"
+          mkdir "$RUNNER_TEMP/extract"
+          tar -xzf "$package.tar.gz" -C "$RUNNER_TEMP/extract"
+          env -u LD_LIBRARY_PATH "$RUNNER_TEMP/extract/$package/scripts/linux/test-launcher.sh"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: ecran-comun-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  macos:
+    needs: [verify, version]
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - name: Build and assemble the app bundle
+        run: |
+          brew install opus
+          . scripts/release-env.sh
+          EC_SIGN=adhoc scripts/macos/build-bundle.sh --out bundle
+          cp LICENSE NOTICE crates/ec-app/ui/fonts/*-OFL.txt bundle/
+          python3 scripts/dependency-notices.py > bundle/THIRD_PARTY.txt
+      - name: Sign the app bundle
+        env:
+          MACOS_SIGNING_CERT_P12: ${{ secrets.MACOS_SIGNING_CERT_P12 }}
+          MACOS_SIGNING_CERT_PASSWORD: ${{ secrets.MACOS_SIGNING_CERT_PASSWORD }}
+        run: |
+          app='bundle/Ecran comun.app'
+          signing=(-s -)
+          if [[ -n "$MACOS_SIGNING_CERT_P12" || -n "$MACOS_SIGNING_CERT_PASSWORD" ]]; then
+            : "${MACOS_SIGNING_CERT_P12:?Incomplete macOS signing configuration}"
+            : "${MACOS_SIGNING_CERT_PASSWORD:?Incomplete macOS signing configuration}"
+            umask 077
+            certificate=$(mktemp "$RUNNER_TEMP/macos-cert.XXXXXX")
+            keychain="$certificate.keychain-db"
+            trap 'security delete-keychain "$keychain" 2>/dev/null || true; rm -f "$certificate"' EXIT
+            printf '%s' "$MACOS_SIGNING_CERT_P12" | base64 -D > "$certificate"
+            keychain_password=$(openssl rand -hex 32)
+            security create-keychain -p "$keychain_password" "$keychain"
+            security unlock-keychain -p "$keychain_password" "$keychain"
+            security import "$certificate" -f pkcs12 -k "$keychain" \
+              -P "$MACOS_SIGNING_CERT_PASSWORD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+            identity=$(security find-identity -p codesigning "$keychain" | awk '/^[[:space:]]*[0-9]+\)/ && !found { print $2; found = 1 }')
+            test -n "$identity"
+            signing=(--keychain "$keychain" -s "$identity")
+            echo 'Signing with the configured self-signed identity.'
+          else
+            echo 'Keeping the verified ad hoc signature.'
+            exit 0
+          fi
+          codesign --force --timestamp=none "${signing[@]}" --identifier app.ecrancomun.menu "$app/Contents/MacOS/ecran-comun-app"
+          codesign --force --timestamp=none "${signing[@]}" --identifier app.ecrancomun "$app"
+          codesign --verify --strict --verbose=2 "$app/Contents/MacOS/ecran-comun-app"
+          codesign --verify --strict --verbose=2 "$app"
+          codesign -d -r- "$app"
+      - name: Archive the app bundle
+        run: |
+          COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -czf ecran-comun-macos-aarch64.tar.gz \
+            -C bundle 'Ecran comun.app' LICENSE NOTICE THIRD_PARTY.txt Inter-OFL.txt JetBrainsMono-OFL.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: ecran-comun-macos-aarch64.tar.gz
+          if-no-files-found: error
+
+  android:
+    needs: [verify, version]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ./.github/actions/android-native
+      - run: ./gradlew --no-daemon assembleRelease
+        working-directory: android
+      - name: Sign the APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${ANDROID_KEYSTORE_BASE64:?Set ANDROID_KEYSTORE_BASE64}"
+          : "${ANDROID_KEYSTORE_PASSWORD:?Set ANDROID_KEYSTORE_PASSWORD}"
+          : "${ANDROID_KEY_ALIAS:?Set ANDROID_KEY_ALIAS}"
+          : "${ANDROID_KEY_PASSWORD:?Set ANDROID_KEY_PASSWORD}"
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/android-keystore.XXXXXX")
+          aligned="$RUNNER_TEMP/ecran-comun-aligned.apk"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          build_tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$build_tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$aligned"
+          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --v4-signing-enabled false --out ecran-comun-android.apk "$aligned"
+          "$build_tools/apksigner" verify --verbose ecran-comun-android.apk
+          "$build_tools/zipalign" -c -P 16 4 ecran-comun-android.apk
+          "$build_tools/aapt2" dump badging ecran-comun-android.apk > "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='app.ecrancomun' versionCode='$EC_BUILD'" "$RUNNER_TEMP/apk-badging.txt"
+          unzip -Z1 ecran-comun-android.apk > "$RUNNER_TEMP/apk-files.txt"
+          grep -Fx 'assets/licenses/THIRD_PARTY.txt' "$RUNNER_TEMP/apk-files.txt"
+          python3 scripts/check-android-package.py ecran-comun-android.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: ecran-comun-android.apk
+          if-no-files-found: error
+
+  publish:
+    needs: [linux, macos, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Publish the release and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets=(ecran-comun-linux-x86_64.tar.gz ecran-comun-macos-aarch64.tar.gz ecran-comun-android.apk)
+          sha256sum "${assets[@]}" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes -- \
+            "$GITHUB_REF_NAME" "${assets[@]}" SHA256SUMS

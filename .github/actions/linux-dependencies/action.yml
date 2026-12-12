@@ -1,0 +1,63 @@
+name: Linux build dependencies
+description: Install the system headers and build the FFmpeg and SDL3 libraries used by the Linux binaries.
+runs:
+  using: composite
+  steps:
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential cmake desktop-file-utils libayatana-appindicator3-dev \
+          libdrm-dev libegl-dev libgbm-dev libgles-dev libpipewire-0.3-dev libpulse-dev \
+          librsvg2-dev libva-dev libwayland-dev libwebkit2gtk-4.1-dev libxdo-dev \
+          libxkbcommon-dev nasm patchelf pkg-config
+
+    - name: Build FFmpeg and SDL3
+      shell: bash
+      run: |
+        set -euo pipefail
+        native="$RUNNER_TEMP/ecran-comun-native"
+        mkdir -p "$native"
+        cd "$native"
+
+        # Ubuntu 22.04 ships older FFmpeg ABIs and has no SDL3 package.
+        curl --fail --silent --show-error --location --retry 3 \
+          https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz -o ffmpeg-9.0.3.tar.xz
+        curl --fail --silent --show-error --location --retry 3 \
+          https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.tar.gz \
+          -o SDL3-3.4.20.tar.gz
+        sha256sum --check <<'EOF'
+        ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da  ffmpeg-9.0.3.tar.xz
+        f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f  SDL3-3.4.20.tar.gz
+        EOF
+
+        tar -xf ffmpeg-9.0.3.tar.xz
+        (
+          cd ffmpeg-9.0.3
+          ./configure --prefix="$native" --enable-shared --disable-static \
+            --disable-autodetect --enable-libdrm --enable-vaapi \
+            --disable-doc --disable-programs --disable-network --disable-avdevice --disable-avformat \
+            --disable-everything --enable-decoder=hevc --enable-encoder=hevc_vaapi \
+            --enable-hwaccel=hevc_vaapi --enable-filter=scale_vaapi
+          grep -x '#define CONFIG_HEVC_VAAPI_ENCODER 1' config_components.h
+          grep -x '#define CONFIG_HEVC_VAAPI_HWACCEL 1' config_components.h
+          grep -x '#define CONFIG_SCALE_VAAPI_FILTER 1' config_components.h
+          make -j"$(nproc)"
+          make install
+        )
+
+        tar -xf SDL3-3.4.20.tar.gz
+        cmake -S SDL3-3.4.20 -B sdl-build -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_INSTALL_PREFIX="$native" -DCMAKE_INSTALL_LIBDIR=lib \
+          -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF \
+          -DSDL_X11=OFF -DSDL_WAYLAND=ON
+        grep -x '#define SDL_VIDEO_DRIVER_WAYLAND 1' sdl-build/include-config-release/build_config/SDL_build_config.h
+        cmake --build sdl-build --parallel "$(nproc)"
+        cmake --install sdl-build
+
+        {
+          echo "EC_NATIVE_DIR=$native"
+          echo "PKG_CONFIG_PATH=$native/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          echo "LIBRARY_PATH=$native/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
+          echo "LD_LIBRARY_PATH=$native/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        } >> "$GITHUB_ENV"

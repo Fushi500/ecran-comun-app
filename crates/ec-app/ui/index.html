@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ecran comun</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="desktop">
+    <header class="top-bar">
+      <div class="brand"><img class="logo" src="icons/logo.svg" alt="" />Ecran comun</div>
+      <nav aria-label="Workspace">
+        <button id="computers" type="button" aria-pressed="true"><span class="i i-desktop s18"></span>My desk</button>
+        <button id="sharing" type="button" aria-pressed="false"><span class="i i-share s18"></span>Share my screen<span id="sharing-status" hidden></span></button>
+      </nav>
+      <button id="open-quick" type="button" class="btn text small"><span class="i i-grid s16"></span>Quick menu <kbd>Ctrl Alt 0</kbd></button>
+    </header>
+    <div id="update" hidden></div>
+    <main id="page" class="page"></main>
+    <script src="backend.js"></script>
+    <script src="ui.js"></script>
+    <script src="model.js"></script>
+    <script src="live.js"></script>
+    <script src="connect.js"></script>
+    <script src="host.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

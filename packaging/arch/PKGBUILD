@@ -1,0 +1,25 @@
+# Build the checked-out source with (cd packaging/arch && makepkg -s).
+pkgname=ecran-comun
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Share and extend a desktop over a private LAN or Tailscale'
+arch=('x86_64')
+url='https://github.com/Fushi500/ecran-comun-app'
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'libayatana-appindicator' 'librsvg' 'libva' 'libdrm'
+         'mesa' 'libglvnd' 'libxkbcommon' 'libpulse' 'ffmpeg' 'sdl3')
+makedepends=('rust' 'clang' 'cmake' 'pkgconf')
+
+build() {
+  cd "$startdir/../.."
+  CARGO_TARGET_DIR="$srcdir/target" cargo build --release --locked -p ecran-comun -p ec-app
+}
+
+package() {
+  cd "$startdir/../.."
+  install -Dm755 -t "$pkgdir/usr/bin" "$srcdir/target/release/"{ecran-comun,ecran-comun-app}
+  install -Dm644 -t "$pkgdir/usr/share/applications" packaging/linux/ecran-comun.desktop
+  install -Dm644 assets/icon/ecran-comun.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/ecran-comun.svg"
+  install -Dm644 assets/icon/ecran-comun-256.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/ecran-comun.png"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" LICENSE NOTICE crates/ec-app/ui/fonts/*-OFL.txt
+}

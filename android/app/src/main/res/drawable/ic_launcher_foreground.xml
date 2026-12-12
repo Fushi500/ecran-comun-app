@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A screen with a stand. -->
+    <path
+        android:fillColor="#FF4F8CFF"
+        android:pathData="M32,38h44a4,4 0,0 1,4 4v24a4,4 0,0 1,-4 4H32a4,4 0,0 1,-4 -4V42a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#FF1C1F26"
+        android:pathData="M33,42h42v23H33z" />
+    <path
+        android:fillColor="#FFECEFF4"
+        android:pathData="M46,72h16v3H46z" />
+</vector>

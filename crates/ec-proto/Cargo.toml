@@ -1,0 +1,19 @@
+[package]
+name = "ec-proto"
+description = "Ecran comun wire protocol: message types, framing, packetization"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+reed-solomon-simd = "3.1.0"
+serde = { version = "1.0.229", features = ["derive"] }
+thiserror = "2.0.21"
+
+
+[lints]
+workspace = true

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#FF111317</color>
+    <color name="surface">#FF1C1F26</color>
+    <color name="text_primary">#FFECEFF4</color>
+    <color name="text_secondary">#FF9AA3B2</color>
+    <color name="accent">#FF4F8CFF</color>
+    <color name="overlay">#B3000000</color>
+    <color name="toolbar_button">#FF2A2F3A</color>
+    <color name="toolbar_button_on">#FF4F8CFF</color>
+    <color name="launcher_background">#FF1C1F26</color>
+
+    <!-- The design palette (UI handoff, dark theme). -->
+    <color name="ec_bg">#FF15171C</color>
+    <color name="ec_card">#FF1E2128</color>
+    <color name="ec_raised">#FF272B33</color>
+    <color name="ec_inset">#FF13151A</color>
+    <color name="ec_border">#FF2C313A</color>
+    <color name="ec_border_strong">#FF3A3F49</color>
+    <color name="ec_text">#FFE8EAED</color>
+    <color name="ec_text_secondary">#FFC3C8D0</color>
+    <color name="ec_muted">#FF9AA1AC</color>
+    <color name="ec_accent">#FF5B9BFF</color>
+    <color name="ec_accent_hover">#FF6FA8FF</color>
+    <color name="ec_on_accent">#FF0B1220</color>
+    <color name="ec_accent_tint_bg">#FF1A2638</color>
+    <color name="ec_accent_tint_border">#FF2B4166</color>
+    <color name="ec_accent_tint_text">#FFB5D0FF</color>
+    <color name="ec_link">#FF8AB6FF</color>
+    <color name="ec_success_dot">#FF3DD68C</color>
+    <color name="ec_success_text">#FF7FE3B0</color>
+    <color name="ec_success_bg">#FF16291F</color>
+    <color name="ec_success_border">#FF23523A</color>
+    <color name="ec_warning_icon">#FFF2C46B</color>
+    <color name="ec_warning_bg">#FF2E2216</color>
+    <color name="ec_warning_border">#FF5C4320</color>
+    <color name="ec_warning_text">#FFEBD9B8</color>
+    <color name="ec_danger_text">#FFFF8A80</color>
+    <color name="ec_danger_bg">#FF2A1C1C</color>
+    <color name="ec_danger_border">#FF5A2E2E</color>
+    <color name="ec_offline">#FF4A505B</color>
+    <color name="ec_picture">#FF1B2230</color>
+    <color name="ec_toast_bg">#FFE8EAED</color>
+    <color name="ec_toast_text">#FF15171C</color>
+
+    <!-- Values the mockups use beside the palette. -->
+    <color name="ec_control_text">#FFAEB4BE</color>
+    <color name="ec_control_off">#FF6A707B</color>
+    <color name="ec_selected_bg">#FF2A3550</color>
+    <color name="ec_menu_highlight">#FF323844</color>
+    <color name="ec_tag_bg">#FF262A31</color>
+    <color name="ec_bar_bg">#F015171C</color>
+    <color name="ec_panel_bg">#F515171C</color>
+    <color name="ec_monitor_bg">#C70F1115</color>
+    <color name="ec_scrim_menu">#59000000</color>
+    <color name="ec_scrim_dim">#A6000000</color>
+    <color name="ec_scrim_ended">#FF0A0B0D</color>
+    <color name="ec_vm_body">#EBE8EAED</color>
+    <color name="ec_vm_wheel">#FFC3C8D0</color>
+    <color name="ec_vm_text">#FF15171C</color>
+    <color name="ec_viewer_bg">#FF000000</color>
+    <color name="ec_ripple">#33FFFFFF</color>
+    <color name="ec_ripple_on_light">#330B1220</color>
+</resources>

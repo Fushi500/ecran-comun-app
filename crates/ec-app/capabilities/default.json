@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The menu windows: invoke the app's own `call` command (app commands need no entry) and listen to its events. Nothing else of Tauri's core is allowed.",
+  "windows": ["main", "quick"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

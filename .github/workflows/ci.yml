@@ -1,0 +1,79 @@
+name: CI
+
+"on":
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  fmt:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test desktop, quick menu and Android layouts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui" --no-audit --no-fund --ignore-scripts playwright@1.65.2
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          CHROMIUM="$(command -v google-chrome)"
+          export CHROMIUM
+          node crates/ec-app/ui-dev/workflows.cjs
+
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/linux-dependencies
+      - run: rustup toolchain install
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo build --workspace --locked
+      - run: cargo test --workspace --locked
+      - run: scripts/linux/test-launcher.sh "$PWD/target/debug"
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - name: Install Opus
+        run: |
+          brew install opus
+          echo "OPUS_LIB_STATIC=true" >> "$GITHUB_ENV"
+          echo "OPUS_LIB_DIR=$(brew --prefix opus)/lib" >> "$GITHUB_ENV"
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo build --workspace --locked
+      - run: cargo test --workspace --locked
+      - run: ./target/debug/ecran-comun --version
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ./.github/actions/android-native
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        working-directory: android
+      - name: Verify native methods, CPU architectures and 16 KiB alignment
+        run: python3 scripts/check-android-package.py android/app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ecran comun
+GenericName=Remote desktop
+Comment=Share a desktop or use another device as a second display
+Exec=ecran-comun-app
+Icon=ecran-comun
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=Screen;Display;Mirror;Extend;Tailscale;

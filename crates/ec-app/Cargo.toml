@@ -1,0 +1,36 @@
+[package]
+name = "ec-app"
+description = "Ecran comun setups menu: a Tauri 2 window over the station's local control endpoint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "ecran-comun-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = "2.7"
+
+[dependencies]
+ec-client.workspace = true
+qrcode = { version = "0.15.0", default-features = false, features = ["svg"] }
+serde_json = "1"
+# custom-protocol: always serve the embedded ui/ files (no dev server, no Tauri CLI).
+tauri = { version = "2.12", features = ["tray-icon", "custom-protocol"] }
+tauri-plugin-single-instance = "2.5"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+ec-platform.workspace = true
+tauri-plugin-global-shortcut = "2"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dev-dependencies]
+ec-core.workspace = true
+tempfile = "3.27.0"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+
+[lints]
+workspace = true

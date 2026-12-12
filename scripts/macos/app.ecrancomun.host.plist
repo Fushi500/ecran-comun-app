@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>app.ecrancomun.host</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>app.ecrancomun</string>
+	</array>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/YOUR_USER/ecran-comun/Ecran comun.app/Contents/MacOS/ecran-comun</string>
+		<string>host</string>
+	</array>
+	<key>StandardOutPath</key>
+	<string>/Users/YOUR_USER/ecran-comun/logs/host.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/YOUR_USER/ecran-comun/logs/host.err.log</string>
+	<!-- No autostart keys on purpose: the host starts only when asked (launchctl
+	     kickstart), never at login and never by itself after a crash. -->
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+</dict>
+</plist>

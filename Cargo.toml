@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/Fushi500/ecran-comun-app"
+publish = false
+rust-version = "1.96"
+
+[workspace.dependencies]
+ec-proto = { path = "crates/ec-proto" }
+ec-core = { path = "crates/ec-core" }
+ec-clipboard = { path = "crates/ec-clipboard" }
+ec-host = { path = "crates/ec-host" }
+ec-client = { path = "crates/ec-client" }
+ec-platform = { path = "crates/ec-platform" }
+ec-quality = { path = "crates/ec-quality" }
+clap = { version = "4.6", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
