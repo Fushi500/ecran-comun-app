@@ -2382,6 +2382,14 @@ fn packetize_video(
         flags: if frame.keyframe { FLAG_KEYFRAME } else { 0 },
         pts_us: frame.pts_us,
     };
+    // A mirror shares the owner's video loop. Don't stall it computing Reed-Solomon
+    // parity for a batch that cannot fit even in an empty queue. The packetizer
+    // rounds parity up and caps it at one shard per data shard. This lower bound
+    // ignores headers and padding, so normal admission still checks the exact cost.
+    let percent = 100 + usize::from(fec_percent.min(100));
+    if frame.data.len() > SendQueue::MAX_FRAME * 100 / percent {
+        return Err(ec_proto::media::MediaError::FrameTooLarge(frame.data.len()));
+    }
     packetizer.packetize_batch(meta, &frame.data, fec_percent, MIN_PARITY, MAX_DATAGRAM)
 }
 
@@ -2737,6 +2745,22 @@ mod send_queue_tests {
     use super::*;
 
     const FULL: usize = transport::HOST_DATAGRAM_SEND_BUFFER;
+
+    #[test]
+    fn impossible_mirror_parity_skips_encoding_but_consumes_the_frame_index() {
+        let next = AtomicU32::new(0);
+        let mut packetizer = Packetizer::new();
+        let size = SendQueue::MAX_FRAME / 2 + 1;
+        let frame = EncodedFrame { data: Bytes::from(vec![0; size]), keyframe: true, pts_us: 1 };
+        assert!(matches!(
+            packetize_video(&mut packetizer, 0, 100, &next, &frame),
+            Err(ec_proto::media::MediaError::FrameTooLarge(n)) if n == size
+        ));
+        assert_eq!(next.load(Ordering::SeqCst), 1);
+        let batch = packetize_video(&mut packetizer, 0, 0, &next, &frame).unwrap();
+        assert!(SendQueue::batch_cost(&batch) <= SendQueue::MAX_FRAME);
+        assert_eq!(next.load(Ordering::SeqCst), 2);
+    }
 
     #[test]
     fn a_mirror_waits_for_its_own_keyframe_but_other_displays_cannot_starve_it() {
