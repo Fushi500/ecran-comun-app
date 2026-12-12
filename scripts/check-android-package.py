@@ -32,6 +32,13 @@ if "android.permission.REQUEST_INSTALL_PACKAGES" in permissions:
 
 # ELF e_machine, Android 64-bit little-endian ABIs.
 with zipfile.ZipFile(sys.argv[1]) as apk, tempfile.TemporaryDirectory() as temp:
+    for name in ("NOTICE", "LICENSE"):
+        if apk.read(f"assets/licenses/{name}") != (root / name).read_bytes():
+            sys.exit(f"Packaged {name} differs from the release source")
+    if b"The LibYuv Project Authors" not in apk.read("assets/licenses/NOTICE"):
+        sys.exit("Missing libyuv notice for the CameraX native libraries")
+    if not apk.read("assets/licenses/THIRD_PARTY.txt").strip():
+        sys.exit("Missing dependency notices")
     for abi, machine in (("arm64-v8a", 183), ("x86_64", 62)):
         blob = apk.read(f"lib/{abi}/libec_android.so")
         if blob[:6] != b"\x7fELF\x02\x01" or int.from_bytes(blob[18:20], "little") != machine:

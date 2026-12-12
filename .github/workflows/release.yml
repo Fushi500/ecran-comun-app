@@ -1,8 +1,7 @@
-name: Release
+name: Package desktops for review
 
 "on":
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,11 +16,11 @@ env:
 
 jobs:
   verify:
-    if: github.repository == 'Fushi500/ecran-comun-app'
+    if: github.repository == 'Fushi500/ecran-comun-app' && startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/ci.yml
 
   version:
-    if: github.repository == 'Fushi500/ecran-comun-app'
+    if: github.repository == 'Fushi500/ecran-comun-app' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -133,70 +132,3 @@ jobs:
           name: macos
           path: ecran-comun-macos-aarch64.tar.gz
           if-no-files-found: error
-
-  android:
-    needs: [verify, version]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: ./.github/actions/android-native
-      - run: ./gradlew --no-daemon assembleRelease
-        working-directory: android
-      - name: Sign the APK
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          : "${ANDROID_KEYSTORE_BASE64:?Set ANDROID_KEYSTORE_BASE64}"
-          : "${ANDROID_KEYSTORE_PASSWORD:?Set ANDROID_KEYSTORE_PASSWORD}"
-          : "${ANDROID_KEY_ALIAS:?Set ANDROID_KEY_ALIAS}"
-          : "${ANDROID_KEY_PASSWORD:?Set ANDROID_KEY_PASSWORD}"
-          umask 077
-          keystore=$(mktemp "$RUNNER_TEMP/android-keystore.XXXXXX")
-          aligned="$RUNNER_TEMP/ecran-comun-aligned.apk"
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          build_tools="$ANDROID_HOME/build-tools/36.0.0"
-          "$build_tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$aligned"
-          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --v4-signing-enabled false --out ecran-comun-android.apk "$aligned"
-          "$build_tools/apksigner" verify --verbose ecran-comun-android.apk
-          "$build_tools/zipalign" -c -P 16 4 ecran-comun-android.apk
-          "$build_tools/aapt2" dump badging ecran-comun-android.apk > "$RUNNER_TEMP/apk-badging.txt"
-          grep -F "package: name='app.ecrancomun' versionCode='$EC_BUILD'" "$RUNNER_TEMP/apk-badging.txt"
-          unzip -Z1 ecran-comun-android.apk > "$RUNNER_TEMP/apk-files.txt"
-          grep -Fx 'assets/licenses/THIRD_PARTY.txt' "$RUNNER_TEMP/apk-files.txt"
-          python3 scripts/check-android-package.py ecran-comun-android.apk
-      - uses: actions/upload-artifact@v7
-        with:
-          name: android
-          path: ecran-comun-android.apk
-          if-no-files-found: error
-
-  publish:
-    needs: [linux, macos, android]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          merge-multiple: true
-      - name: Publish the release and checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          assets=(ecran-comun-linux-x86_64.tar.gz ecran-comun-macos-aarch64.tar.gz ecran-comun-android.apk)
-          sha256sum "${assets[@]}" > SHA256SUMS
-          sha256sum --check SHA256SUMS
-          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes -- \
-            "$GITHUB_REF_NAME" "${assets[@]}" SHA256SUMS

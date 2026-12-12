@@ -58,7 +58,11 @@ cargo install cargo-ndk --version 4.1.2 --locked
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
 cargo ndk -t arm64-v8a -t x86_64 -P 29 -o android/app/src/main/jniLibs \
   build --release --locked -p ec-android
+licenses=android/app/src/main/assets/licenses
+cp LICENSE NOTICE "$licenses/"
+python3 scripts/dependency-notices.py aarch64-linux-android > "$licenses/THIRD_PARTY.txt"
 (cd android && ./gradlew --no-daemon testDebugUnitTest assembleDebug)
+python3 scripts/check-android-package.py android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. Build the Rust

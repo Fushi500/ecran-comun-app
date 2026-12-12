@@ -22,6 +22,9 @@ __pycache__/
 /*.apk
 /SHA256SUMS
 /THIRD_PARTY.txt
+/android/app/src/main/assets/licenses/LICENSE
+/android/app/src/main/assets/licenses/NOTICE
+/android/app/src/main/assets/licenses/THIRD_PARTY.txt
 *.keystore
 *.jks
 *.p12

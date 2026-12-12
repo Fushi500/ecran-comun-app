@@ -17,6 +17,22 @@ reports that automatic updates are off.
 
 ## Android downloads
 
+The [Android APK](https://github.com/Fushi500/ecran-comun-app/releases/latest/download/ecran-comun-android.apk)
+is signed with the project's Android release key. To check a download with the
+Android SDK Build Tools, run `apksigner verify --print-certs ecran-comun-android.apk`.
+The signer certificate SHA-256 digest should match this value.
+
+```text
+52b957864236bf882a3cc78e3ab222ef0ec5eabfdbf99d080f92a52dbe5dd80e
+```
+
+**Switching from a debug build?** If Android reports a signature conflict, uninstalling
+the test app removes its settings and pairings. Make sure you can reach each host to
+pair again before removing it. Revoke the old test device on each host. Future signed
+releases install over the existing release.
+
+### Check for an update
+
 1. Open **Updates** on the home screen. Check the installed version and tap
    **Check for updates**. This sends a request to GitHub for the latest stable
    public release of this project. The public app never checks in the background.
@@ -81,7 +97,7 @@ If `ecran-comun update status` mentions a missing release key, the public build 
 working as intended. It has no automatic update service. Follow the [manual update
 steps](#manual-updates) above. You do not need to configure a server or generate a key.
 
-The public [release workflow](../.github/workflows/release.yml) packages tagged builds
-and their checksums. The Android package signature is separate from the optional
-update service. A local debug APK may require a separate test profile because its
-signature differs from a distributed release.
+The [desktop packaging workflow](../.github/workflows/release.yml) runs manually on a
+tag and produces archives for review. Android CI checks both the debug and unsigned
+release builds. The maintainer signs the release APK locally and publishes it with
+`SHA256SUMS` on GitHub Releases.

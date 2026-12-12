@@ -8,7 +8,7 @@ directly. Ecran comun needs no account or dedicated server and collects no telem
 
 ![My desk with a main display, a laptop on the left and a tablet on the right](docs/images/desk.png)
 
-[Build from source](CONTRIBUTING.md#build-from-source) · [Set up a second screen](docs/setups.md) · [Releases](https://github.com/Fushi500/ecran-comun-app/releases) · [Security](SECURITY.md)
+[Download the Android APK](https://github.com/Fushi500/ecran-comun-app/releases/latest/download/ecran-comun-android.apk) · [Build for desktop](CONTRIBUTING.md#build-from-source) · [Set up a second screen](docs/setups.md) · [Security](SECURITY.md)
 
 ## Which devices work?
 
@@ -30,10 +30,11 @@ There are no Windows or iOS clients.
 
 ## Connect for the first time
 
-[Build the app for your devices](CONTRIBUTING.md#build-from-source) or use a
-matching package from [Releases](https://github.com/Fushi500/ecran-comun-app/releases)
-when available. On Linux, [check the libraries and install the launcher](docs/install-linux.md)
-or run `./ecran-comun-app` inside the extracted folder. On macOS, open `Ecran comun.app`.
+Start with a [Linux](CONTRIBUTING.md#linux) or [Mac](CONTRIBUTING.md#macos)
+host built from source. Open `ecran-comun-app` on Linux or `Ecran comun.app`
+on macOS. For a phone or tablet, download the signed APK and
+[check its signature](docs/updates.md#android-downloads). The first release
+includes the Android app and source code for all three platforms.
 
 1. **On the computer you want to reach**, open **Share my screen**. On Linux,
    choose a display. Select **Start sharing**, then **Pair device**.

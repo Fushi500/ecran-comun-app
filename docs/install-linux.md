@@ -1,5 +1,8 @@
 # Install Ecran comun on Linux
 
+The first release provides [Linux build instructions](../CONTRIBUTING.md#linux).
+The following steps apply to packaged desktop builds when available.
+
 Use the **x86_64** archive in a **Wayland** session with **glibc 2.35 or
 newer**. The package includes FFmpeg and SDL 3. Your system provides WebKitGTK
 4.1, GTK 3, libsoup 3, VA-API, DRM, GBM, XKB and PulseAudio support.

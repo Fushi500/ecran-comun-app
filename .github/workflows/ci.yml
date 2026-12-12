@@ -73,7 +73,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: ./.github/actions/android-native
-      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease
         working-directory: android
       - name: Verify native methods, CPU architectures and 16 KiB alignment
-        run: python3 scripts/check-android-package.py android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          python3 scripts/check-android-package.py android/app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/check-android-package.py android/app/build/outputs/apk/release/app-release-unsigned.apk
